@@ -1,0 +1,307 @@
+<body>
+<div id="app"></div>
+
+<div id="hud">
+  <div class="topline">
+    <div id="heroTags"></div>
+    <div style="display:flex;gap:8px;align-items:stretch">
+      <div id="terrainBtn" title="点击查看地形效果"><span class="ticon" id="terrainIcon">🌋</span><span id="terrainShort">熔岩裂隙</span></div>
+      <div id="statusBtn"><span class="speedLabel">状态</span>📊</div>
+      <div id="speedBtn" title="点击切换战斗速度"><span class="speedLabel">⏩速度</span><span id="speedVal">2×</span></div>
+    </div>
+  </div>
+  <div id="ultLabel">✦ 大 招 ✦</div>
+  <div id="ultBtn" title="每击杀 1 只僵尸蓄力 +1，满后点击或按 R 释放大招；本局最多 2 次">
+    <span class="urge" id="ultRing"></span>
+    <span class="uico" id="ultIco">🌠</span>
+    <span class="uname" id="ultName">天罚</span>
+    <span class="ukey">R</span>
+  </div>
+  <div class="topbar">
+    <div class="card bars">
+      <div class="bar-row"><span class="tag">生命</span><div class="bar"><i id="hpFill"></i><span class="num" id="hpNum">100 / 100</span></div></div>
+      <div class="bar-row"><span class="tag">经验</span><div class="bar"><i id="expFill"></i><span class="num" id="expNum">0 / 440</span></div></div>
+      <div class="wave-row"><span class="wv-tag">波次 WAVE</span><span class="wv-num"><b id="waveVal">0</b><span class="wv-slash">/</span><span id="waveMax">10</span></span></div>
+    </div>
+    <div class="card stat minor"><div class="lbl">等级 LV</div><div class="val" id="lvVal">1</div></div>
+    <div class="card stat minor"><div class="lbl">击杀 KILL</div><div class="val" id="killVal">0</div></div>
+  </div>
+  <div id="coopStrip"></div>
+  <div class="linkstrip" id="linkstrip"></div>
+  <div class="skillstrip" id="skillstrip"></div>
+  <div class="skillbar" id="skillbar"></div>
+  <div class="hint">
+    <b>A / D</b> 横移躲弹 · <b>点击战场</b> 集火标记 · <b>R</b> 释放大招<br>
+    <b>1–9 / 0</b> 手动释放技能 · <b>点击构筑</b> 查看该技能联动 · <b>ESC</b> 暂停<br>
+    <b>点击地形图标</b> 查看本局地形效果
+  </div>
+  <div id="focusHint">集火标记已就位 · 炮台优先攻击该区域</div>
+  <div id="waveBanner"><div class="wbg" id="waveBannerMain">第 1 波</div><div class="wbs" id="waveBannerSub">WAVE 1</div></div>
+  <div id="vignette"></div>
+  <div id="screenFlash"></div>
+  <div id="toast"></div>
+</div>
+
+<!-- 手机触控层：绿洲启元手游形态 -->
+<div id="mobileUI">
+  <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
+  <div id="mobileSkills"></div>
+  <div id="mobileUlt">🌠<span id="mobileUltName">大招</span></div>
+</div>
+<div id="rotateHint">↻ 请横置设备<br><span style="font-size:14px;color:#8fa5b8">本作已适配手机竖屏，请旋转手机获得完整体验</span></div>
+
+<!-- 创角界面：首次进入 -->
+<div class="overlay" id="createOverlay">
+  <div class="box">
+    <div class="title">创 建 角 色</div>
+    <div class="subtitle">选择一名角色与外观 · 局外等级、天赋与关卡进度随存档保留</div>
+    <div class="chars" id="chars"></div>
+    <div class="skins" id="skins"><span class="lbl">外观配色</span></div>
+    <div class="btn" id="createBtn">确 认 创 角</div>
+  </div>
+</div>
+
+<!-- 游戏主界面：局外信息 + 关卡选择 -->
+<div class="overlay" id="mainOverlay">
+  <div class="box">
+    <div class="title">僵 尸 防 线 3D</div>
+    <div class="subtitle" id="mainSub"></div>
+    <div class="metaBar" id="metaBar"></div>
+    <div class="mainActions">
+      <div class="btn violet" id="talentBtn">🌳 天 赋 树<span id="talentDot"></span></div>
+      <div class="btn violet" id="coreBtn">🧩 核 心 芯 片<span id="coreDot"></span></div>
+      <div class="btn violet" id="codexBtn">📖 怪 物 图 鉴</div>
+      <div class="btn blue" id="coopBtn">🤝 联 机 大 厅</div>
+      <div class="btn alt" id="recreateBtn">重 新 创 角</div>
+    </div>
+    <div class="chapterLbl">选择关卡 · 通关后解锁下一关 · 通关第 1 关后即可左右切换 · 👹 为 Boss 卡点</div>
+    <div class="chapterNav noNav" id="chapterNav">
+      <div class="chArrow off" id="chapterPrev">‹</div>
+      <div class="chapters" id="chapters"></div>
+      <div class="chArrow off" id="chapterNext">›</div>
+    </div>
+    <div class="btn" id="startBtn">开 始 防 守</div>
+  </div>
+</div>
+
+<!-- 联机大厅：WebRTC 手动配对（线下交换邀请 / 应答）+ 房主权威 -->
+<div class="overlay" id="coopOverlay">
+  <div class="box coopBox">
+    <div class="title" style="font-size:clamp(24px,4vw,38px);background:linear-gradient(90deg,#7ee0ff,#4fc3ff);-webkit-background-clip:text;background-clip:text">联 机 大 厅</div>
+    <div class="subtitle">两人协同防守同一关卡 · 房主浏览器负责权威模拟，访客只渲染快照并上报意图</div>
+    <div class="coopCols">
+      <div class="coopCol">
+        <div class="coopHead"><span>🏠 我 来 开 房</span><span class="coopTag">房主 · 权威端</span></div>
+        <div class="coopHint">① 生成邀请码并通过任意渠道发给队友 → ② 粘贴队友回传的应答码 → ③ 数据通道建立后等待队友加入。</div>
+        <div class="btn blue" id="coopCreateBtn">生 成 邀 请 码</div>
+        <textarea class="coopArea" id="coopInviteOut" readonly placeholder="邀请码将出现在这里（以 ZD1: 开头）"></textarea>
+        <div class="coopRow"><div class="btn alt" id="coopCopyInvite">复 制 邀 请 码</div></div>
+        <div class="coopHint">粘贴队友回传的应答码：</div>
+        <textarea class="coopArea" id="coopAnswerIn" placeholder="应答码"></textarea>
+        <div class="btn" id="coopAcceptBtn">接 通 连 接</div>
+      </div>
+      <div class="coopCol">
+        <div class="coopHead"><span>🤝 我 来 加 入</span><span class="coopTag">访客 · 客户端</span></div>
+        <div class="coopHint">① 粘贴房主发来的邀请码 → ② 生成应答码 → ③ 把应答码回传给房主，连接即自动建立。</div>
+        <textarea class="coopArea" id="coopInviteIn" placeholder="房主的邀请码"></textarea>
+        <div class="btn blue" id="coopMakeAnswer">生 成 应 答 码</div>
+        <textarea class="coopArea" id="coopAnswerOut" readonly placeholder="应答码将出现在这里（以 ZD1: 开头）"></textarea>
+        <div class="coopRow"><div class="btn alt" id="coopCopyAnswer">复 制 应 答 码</div></div>
+      </div>
+    </div>
+    <div class="coopStatus" id="coopStatus">未连接 · 请选择开房或加入</div>
+    <div class="coopHelp">
+      <b>连不上时按顺序排查：</b>
+      ① 邀请码 / 应答码是否复制完整（应以 <code>ZD1:</code> 开头，粘贴时不要带多余空格）；<br>
+      ② 两台设备是否处于同一内网且能互相访问（内网直连不需要任何服务器）；<br>
+      ③ 浏览器是否允许剪贴板读取 —— 不可用时在文本框内手动全选复制；<br>
+      ④ 跨公网场景需要在 <code>ICE_SERVERS</code> 中填入自建 STUN / TURN 中继；<br>
+      ⑤ 通道已建立但长时间无响应时，先让房主刷新页面重新开局。
+    </div>
+    <div class="btn alt" id="coopCloseBtn">返 回 主 界 面</div>
+  </div>
+</div>
+
+<!-- 天赋树：可拖动环状星图，九个技能为起点 -->
+<div class="overlay" id="talentOverlay">
+  <div class="box talentBox">
+    <div class="talentTop">
+      <div>
+        <div class="title" style="background:linear-gradient(90deg,#c8b6ff,#8a7bff);-webkit-background-clip:text;background-clip:text">天 赋 树</div>
+        <div class="subtitle" id="talentSub"></div>
+      </div>
+      <div class="talentLegend">
+        <span><i style="background:#ffd166"></i>技能起点</span>
+        <span><i style="background:#5ad2e1"></i>角色属性</span>
+        <span><i style="background:#c896ff"></i>技能形态</span>
+        <span><i style="background:#ff9b42"></i>终极形态</span>
+        <span style="color:#ffd166">拖动平移 · 滚轮缩放</span>
+      </div>
+    </div>
+    <div id="talentViewport">
+      <div id="talentWorld">
+        <svg id="talentLinks" viewBox="-720 -720 1440 1440"></svg>
+      </div>
+      <div id="talentInfo"></div>
+      <div id="talentZoom">
+        <button id="talentZoomOut" title="缩小">−</button>
+        <button id="talentZoomIn" title="放大">+</button>
+        <button id="talentZoomReset" class="wide" title="复位视图">复位</button>
+      </div>
+    </div>
+    <div class="talentFoot">
+      <div class="btn alt" id="resetTalentBtn">重 置 天 赋 · 返还点数</div>
+      <div class="btn" id="closeTalentBtn">返 回 主 界 面</div>
+    </div>
+  </div>
+</div>
+
+<!-- 核心芯片：5×5 核心网格 + 芯片仓库 -->
+<div class="overlay" id="coreOverlay">
+  <div class="box coreBox">
+    <div class="coreHead">
+      <div>
+        <div class="title">核 心 芯 片</div>
+        <div class="subtitle" id="coreSub"></div>
+      </div>
+      <div class="talentLegend" style="padding-bottom:2px">
+        <span>第 5 关解锁核心与中心 9 格；1 左 · 2 下 · 3 右 · 4 上</span>
+        <span style="color:#7ee081">第 10/15/20/25 关各解锁 3 格</span>
+      </div>
+    </div>
+    <div class="coreLayout">
+      <div>
+        <div class="coreGrid" id="coreGrid"></div>
+        <div class="coreLegend" id="coreLegend"></div>
+      </div>
+      <div class="coreRight">
+        <div class="coreSummary">
+          <div class="csHead"><span>已装配芯片 · 属性总揽</span><span class="csMeta" id="coreSummaryMeta"></span></div>
+          <div class="coreStats" id="coreStats"></div>
+        </div>
+        <div class="coreBankLabel">芯片仓库 · 点击选中，或直接拖拽到核心格</div>
+        <div class="coreBank" id="coreBank"></div>
+        <div class="coreTip" id="coreTip"></div>
+      </div>
+    </div>
+    <div class="talentFoot">
+      <div class="btn violet" id="coreFuseEntryBtn">⚗ 芯 片 合 成</div>
+      <div class="btn alt" id="coreRotateBtn">旋 转 朝 向 ⟳</div>
+      <div class="btn" id="closeCoreBtn">返 回 主 界 面</div>
+    </div>
+  </div>
+</div>
+
+<!-- 芯片合成：独立界面 -->
+<div class="overlay" id="fuseOverlay">
+  <div class="box fuseBox">
+    <div class="fuseTop">
+      <div>
+        <div class="title">芯 片 合 成</div>
+        <div class="subtitle">选取两枚未装配芯片，融合为一枚随机芯片</div>
+      </div>
+      <div class="btn alt" id="closeFuseBtn">返 回 核 心</div>
+    </div>
+    <div class="fuseStage">
+      <div class="fuseSlotCard" id="fuseSlotA"></div>
+      <div class="fusePlus">＋</div>
+      <div class="fuseSlotCard" id="fuseSlotB"></div>
+      <div class="fuseArrow">➜</div>
+      <div class="fusePreview" id="fusePreview">？</div>
+    </div>
+    <div class="fuseRules" id="fuseRules"></div>
+    <div class="fusePoolLabel">选择芯片（点击放入空槽 · 再次点击取消）· 已装配芯片需先取下</div>
+    <div class="fusePool" id="fusePool"></div>
+    <div class="talentFoot">
+      <div class="btn" id="doFuseBtn">⚗ 合 成</div>
+    </div>
+  </div>
+</div>
+
+<!-- 怪物图鉴：收录全部普通 / 远程 / 精英 / 首领资料 -->
+<div class="overlay" id="codexOverlay">
+  <div class="box">
+    <div class="title" style="font-size:clamp(24px,4vw,38px)">怪 物 图 鉴</div>
+    <div class="subtitle" id="codexSub"></div>
+    <div class="codexTabs" id="codexTabs"></div>
+    <div class="codexGrid" id="codexGrid"></div>
+    <div class="talentFoot">
+      <div class="btn" id="closeCodexBtn">返 回 主 界 面</div>
+    </div>
+  </div>
+</div>
+
+<!-- 升级三选一 -->
+<div class="overlay" id="upgradeOverlay">
+  <div class="box" id="upgradeBox">
+    <div class="title">Choose One · 选择强化</div>
+    <div class="subtitle" id="upgradeSub">等级提升 · 选择一项技能强化</div>
+    <div class="cards" id="cards"></div>
+    <div class="btn" id="peekBtn" style="margin-top:16px;background:linear-gradient(180deg,#3a4b5e,#263441);color:var(--txt)">暂时关闭 · 查看当前构筑</div>
+  </div>
+</div>
+
+<!-- 结束界面 -->
+<div class="overlay" id="endOverlay">
+  <div class="box">
+    <div class="title" id="endTitle">防 线 失 守</div>
+    <div class="subtitle" id="endSub">角色被僵尸击倒</div>
+    <div id="endStats"></div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <div class="btn" id="nextBtn" style="display:none;background:linear-gradient(180deg,#7ee081,#4fb56a);color:#08160c">下 一 关 ▶</div>
+      <div class="btn" id="restartBtn">再 来 一 局</div>
+      <div class="btn blue" id="menuBtn">返 回 主 界 面</div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="pauseOverlay">
+  <div class="box">
+    <div class="title" style="font-size:40px">已 暂 停</div>
+    <div class="subtitle">按 ESC 继续</div>
+  </div>
+</div>
+
+<!-- 强化状态面板 -->
+<div class="overlay" id="statusOverlay">
+  <div class="box statusBox">
+    <div class="title" style="font-size:30px;background:linear-gradient(90deg,#7ee081,#4fc3ff);-webkit-background-clip:text;background-clip:text">强 化 状 态</div>
+    <div class="subtitle" id="statusHeroLine"></div>
+    <div id="statusStats" class="statusStats"></div>
+    <div class="statusSecTitle">已选技能强化（点击构筑栏也可打开）</div>
+    <div id="statusSkills" class="statusSkills"></div>
+    <div class="statusSecTitle">技能联动 · 组合产生额外效果</div>
+    <div id="statusLinks" class="statusSkills"></div>
+    <div class="btn" id="closeStatusBtn" style="margin-top:18px">关 闭</div>
+  </div>
+</div>
+
+<!-- 地形详情面板 -->
+<div class="overlay" id="terrainOverlay">
+  <div class="box statusBox">
+    <div class="title" style="font-size:30px;background:linear-gradient(90deg,#ff9b42,#ff6b4a);-webkit-background-clip:text;background-clip:text">本 局 地 形</div>
+    <div class="terrainHero" id="terrainHero"></div>
+    <div class="terrainDesc" id="terrainDesc"></div>
+    <div class="statusSecTitle">有利 / 不利强化（本局实时生效）</div>
+    <div class="terrainEffects" id="terrainEffects"></div>
+    <div class="btn" id="closeTerrainBtn" style="margin-top:18px">关 闭</div>
+  </div>
+</div>
+
+<!-- 技能联动详情面板：点击构筑栏已选技能打开 -->
+<div class="overlay" id="skillOverlay">
+  <div class="box statusBox">
+    <div class="title" style="font-size:30px;background:linear-gradient(90deg,#ff9bd0,#8a7bff);-webkit-background-clip:text;background-clip:text">技 能 联 动</div>
+    <div class="skillHero" id="skillHero"></div>
+    <div class="statusSecTitle">该技能参与的联动组合</div>
+    <div id="skillLinks"></div>
+    <div class="btn" id="closeSkillBtn" style="margin-top:18px">关 闭</div>
+  </div>
+</div>
+
+<div id="fallback"><div>
+  <h2 style="color:#ff9b42">加载失败</h2>
+  <p>本 Demo 已将 Three.js 完整内联，<b>无需网络、无需本地服务</b>，双击 HTML 即可离线运行。</p>
+  <p>若仍看到此页，说明当前浏览器环境未能正常执行本地脚本（例如禁用了 JavaScript），请检查浏览器设置后重试。</p>
+</div></div>
+

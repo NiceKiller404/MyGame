@@ -1,1 +1,16 @@
-.workbuddy/
+# 临时调试文件与旧版冗余快照（不需要版本控制）
+.workbuddy/_dbg.js
+.workbuddy/diag_fxtier.js
+.workbuddy/repro_lock.js
+.workbuddy/repro_lock2.js
+.workbuddy/fix_stub.js
+.workbuddy/fix_stub2.js
+.workbuddy/zd_body.html
+.workbuddy/zd_check.js
+
+# 一次性路径改造脚本（已应用到测试文件，无需提交）
+.workbuddy/patch_portable.js
+.workbuddy/fix_portable.js
+
+# 工作日志（本地记录，非交付物）
+.workbuddy/memory/
